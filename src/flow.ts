@@ -34,6 +34,8 @@ export interface FlowDeps {
   understand: (text: string, now: number) => Promise<BookingIntent>;
   now: () => number;
   log?: (message: string, detail?: unknown) => void;
+  /** Milestone trace so a delivery can be followed in the Worker logs. */
+  info?: (message: string, detail?: unknown) => void;
 }
 
 const DAY_MS = 86_400_000;
@@ -190,12 +192,14 @@ async function handleText(
   now: number,
 ): Promise<void> {
   const intent = await deps.understand(text, now);
+  deps.info?.("intención", intent);
   if (intent.intent !== "book") {
     await deps.wa.sendText(message.from, intent.reply ?? REPLY.help);
     return;
   }
   const busy = await loadBusy(deps, cfg, now);
   const available = availableSlots(cfg, busy, now);
+  deps.info?.("disponibilidad", { bloquesOcupados: busy.length, espaciosLibres: available.length });
   await offerForIntent(message.from, intent, busy, available, deps, cfg, now);
 }
 
