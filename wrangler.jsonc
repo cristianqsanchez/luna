@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "luna-spa-assistant",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    "SPA_TZ": "America/Bogota",
+    "SPA_SLOT_MINUTES": "60",
+    "SPA_SPACES": "3",
+    "NAN_BASE_URL": "https://api.nan.sh/v1",
+    "NAN_MODEL": "deepseek-v4-flash"
+  }
+}
