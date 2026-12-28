@@ -46,7 +46,7 @@ const HOUR = (h: number, m = 0) => h * 60 + m;
 export const defaultSpaConfig: SpaConfig = {
   tz: "America/Bogota",
   slotMinutes: 60,
-  spaces: 3,
+  spaces: 1,
   hours: [
     { day: 1, openMin: HOUR(9), closeMin: HOUR(19) },
     { day: 2, openMin: HOUR(9), closeMin: HOUR(19) },

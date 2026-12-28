@@ -8,7 +8,7 @@
   "vars": {
     "SPA_TZ": "America/Bogota",
     "SPA_SLOT_MINUTES": "60",
-    "SPA_SPACES": "3",
+    "SPA_SPACES": "1",
     "NAN_BASE_URL": "https://api.nan.builders/v1",
     "NAN_MODEL": "deepseek-v4-flash"
   }

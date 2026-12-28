@@ -30,4 +30,4 @@ GOOGLE_CALENDAR_ID=""
 # ── Spa availability (optional, defaults in wrangler.jsonc / src/config.ts) ─
 # SPA_TZ="America/Bogota"
 # SPA_SLOT_MINUTES="60"
-# SPA_SPACES="3"
+# SPA_SPACES="1"

@@ -140,6 +140,23 @@ describe("text flow", () => {
     expect(calendar.events).toEqual([]);
   });
 
+  it("offers the nearest spaces when the exact time already has one booking", async () => {
+    const { flow, wa, calendar } = deps(
+      { understand: async () => intent({ date: "2027-01-06", time: "15:00" }) },
+      [busyAt("2027-01-06", 15 * 60, cfg.slotMinutes)],
+    );
+    await handleMessage(textMessage("mañana a las 3"), flow, cfg);
+
+    expect(calendar.events).toEqual([]);
+    expect(wa.buttons).toHaveLength(1);
+    expect(wa.buttons[0]!.body).toBe(REPLY.exactTaken);
+    expect(wa.buttons[0]!.buttons.map((b) => b.id)).toEqual([
+      "book:2027-01-06T14:00",
+      "book:2027-01-06T16:00",
+      "book:2027-01-06T13:00",
+    ]);
+  });
+
   it("offers the three nearest spaces when the exact time is taken", async () => {
     const { flow, wa } = deps(
       { understand: async () => intent({ date: "2027-01-06", time: "15:00" }) },
@@ -300,6 +317,58 @@ describe("button flow", () => {
       "book:2027-01-06T16:00",
       "book:2027-01-06T13:00",
     ]);
+  });
+
+  it("rejects a confirmation when one booking already holds the slot", async () => {
+    const info: { message: string; detail?: unknown }[] = [];
+    const { flow, wa, calendar } = deps(
+      { info: (message, detail) => info.push({ message, detail }) },
+      [busyAt("2027-01-06", 15 * 60, cfg.slotMinutes)],
+    );
+    await handleMessage(buttonMessage("confirm:2027-01-06T15:00"), flow, cfg);
+
+    expect(calendar.events).toEqual([]);
+    expect(wa.texts).toEqual([]);
+    expect(wa.buttons[0]!.body).toBe(REPLY.takenAtConfirm);
+    expect(wa.buttons[0]!.buttons.map((b) => b.id)).toEqual([
+      "book:2027-01-06T14:00",
+      "book:2027-01-06T16:00",
+      "book:2027-01-06T13:00",
+    ]);
+    expect(info).toContainEqual({
+      message: "franja ocupada",
+      detail: { franja: "2027-01-06T15:00", accion: "confirm", citasEnFranja: 1, espacios: 1 },
+    });
+  });
+
+  it("logs button milestones and outbound sends", async () => {
+    const info: { message: string; detail?: unknown }[] = [];
+    const { flow, calendar } = deps({
+      info: (message, detail) => info.push({ message, detail }),
+    });
+    await handleMessage(buttonMessage("confirm:2027-01-06T15:00"), flow, cfg);
+
+    expect(calendar.events).toHaveLength(1);
+    expect(info).toContainEqual({
+      message: "botón",
+      detail: { accion: "confirm", franja: "2027-01-06T15:00" },
+    });
+    expect(info).toContainEqual({
+      message: "disponibilidad",
+      detail: { franja: "2027-01-06T15:00", citasEnFranja: 0, espacios: 1 },
+    });
+    expect(info).toContainEqual({
+      message: "reserva creada",
+      detail: { franja: "2027-01-06T15:00", evento: "evt-1" },
+    });
+    expect(info).toContainEqual({
+      message: "envío",
+      detail: {
+        tipo: "texto",
+        to: FROM,
+        cuerpo: "¡Listo! Tu cita quedó confirmada para el mié 6 ene, 3:00 p.m. Te esperamos.",
+      },
+    });
   });
 
   it("offers the next spaces after the one that was shown", async () => {

@@ -10,6 +10,7 @@ import type { CalendarProvider } from "./google/calendar";
 import type { BookingIntent } from "./llm/intent";
 import {
   availableSlots,
+  bookingsInSlot,
   formatDayLabel,
   formatSlotButton,
   formatSlotLabel,
@@ -213,13 +214,17 @@ async function handleButton(
   const parsed = parseButtonId(buttonId);
   const slot = parsed ? parseSlotKey(parsed.key, cfg.slotMinutes) : null;
   if (!parsed || !slot || !isBookableSlot(slot, cfg)) {
+    deps.info?.("botón rechazado", { buttonId });
     await deps.wa.sendText(message.from, REPLY.unknownButton);
     return;
   }
+  deps.info?.("botón", { accion: parsed.action, franja: slotKey(slot) });
 
   const range = slotInstant(slot, cfg.tz);
   const busy = await loadBusy(deps, cfg, now);
   const available = availableSlots(cfg, busy, now);
+  const citasEnFranja = bookingsInSlot(slot, busy, cfg);
+  deps.info?.("disponibilidad", { franja: slotKey(slot), citasEnFranja, espacios: cfg.spaces });
 
   if (parsed.action === "more") {
     const after = available.filter((candidate) => slotInstant(candidate, cfg.tz).start > range.start);
@@ -230,6 +235,12 @@ async function handleButton(
   const stillFree =
     range.start >= now + cfg.leadMinutes * 60_000 && isSlotAvailable(slot, busy, cfg);
   if (!stillFree) {
+    deps.info?.("franja ocupada", {
+      franja: slotKey(slot),
+      accion: parsed.action,
+      citasEnFranja,
+      espacios: cfg.spaces,
+    });
     const nearest = nearestSlots(available, range.start, cfg.maxAlternatives, cfg.tz);
     await sendAlternatives(
       message.from,
@@ -240,13 +251,38 @@ async function handleButton(
     return;
   }
 
-  await deps.calendar.createEvent({
+  const created = await deps.calendar.createEvent({
     title: `Cita spa — ${message.from}`,
     description: `Reserva creada desde WhatsApp para ${message.from}.`,
     start: new Date(range.start),
     end: new Date(range.end),
   });
+  deps.info?.("reserva creada", { franja: slotKey(slot), evento: created.id });
   await deps.wa.sendText(message.from, REPLY.booked(formatSlotLabel(slot)));
+}
+
+/** Wraps the WhatsApp client so every outbound message leaves a trace in the logs. */
+function withSendLog(deps: FlowDeps): FlowDeps {
+  const wa = deps.wa;
+  return {
+    ...deps,
+    wa: {
+      markRead: (messageId) => wa.markRead(messageId),
+      sendText: async (to, body) => {
+        deps.info?.("envío", { tipo: "texto", to, cuerpo: body });
+        await wa.sendText(to, body);
+      },
+      sendButtons: async (to, body, buttons) => {
+        deps.info?.("envío", {
+          tipo: "botones",
+          to,
+          cuerpo: body,
+          botones: buttons.map((button) => button.id),
+        });
+        await wa.sendButtons(to, body, buttons);
+      },
+    },
+  };
 }
 
 /** Handles one inbound WhatsApp message end to end. */
@@ -256,21 +292,22 @@ export async function handleMessage(
   cfg: SpaConfig,
 ): Promise<void> {
   const now = deps.now();
+  const active = withSendLog(deps);
   try {
-    await deps.wa.markRead(message.messageId).catch((error) => {
+    await active.wa.markRead(message.messageId).catch((error) => {
       deps.log?.("markRead failed", error);
     });
     if (message.buttonId) {
-      await handleButton(message, message.buttonId, deps, cfg, now);
+      await handleButton(message, message.buttonId, active, cfg, now);
       return;
     }
     if (!message.text) {
-      await deps.wa.sendText(message.from, REPLY.notText);
+      await active.wa.sendText(message.from, REPLY.notText);
       return;
     }
-    await handleText(message, message.text, deps, cfg, now);
+    await handleText(message, message.text, active, cfg, now);
   } catch (error) {
     deps.log?.("flow failed", error);
-    await deps.wa.sendText(message.from, REPLY.error).catch(() => undefined);
+    await active.wa.sendText(message.from, REPLY.error).catch(() => undefined);
   }
 }

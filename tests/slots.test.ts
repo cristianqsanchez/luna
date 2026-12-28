@@ -54,13 +54,21 @@ describe("slot generation", () => {
 
 describe("availability", () => {
   it("counts overlapping bookings and allows up to the configured spaces", () => {
+    const roomy: SpaConfig = { ...cfg, spaces: 3 };
     const slot = slotAt("2027-01-05", 600);
     const one: BusyInterval[] = [busyAt("2027-01-05", 600, 60)];
     const two: BusyInterval[] = [...one, busyAt("2027-01-05", 630, 60)];
     const three: BusyInterval[] = [...two, busyAt("2027-01-05", 540, 120)];
+    expect(bookingsInSlot(slot, one, roomy)).toBe(1);
+    expect(isSlotAvailable(slot, two, roomy)).toBe(true);
+    expect(isSlotAvailable(slot, three, roomy)).toBe(false);
+  });
+
+  it("blocks a slot after one booking with the default single space", () => {
+    const slot = slotAt("2027-01-05", 600);
+    const one: BusyInterval[] = [busyAt("2027-01-05", 600, 60)];
     expect(bookingsInSlot(slot, one, cfg)).toBe(1);
-    expect(isSlotAvailable(slot, two, cfg)).toBe(true);
-    expect(isSlotAvailable(slot, three, cfg)).toBe(false);
+    expect(isSlotAvailable(slot, one, cfg)).toBe(false);
   });
 
   it("ignores bookings that do not overlap the slot", () => {

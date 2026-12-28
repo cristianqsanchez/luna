@@ -6,7 +6,7 @@ reservation flow:
 1. A customer writes, e.g. `hola tienes cita para mañana en la tarde`.
 2. The LLM (nan, OpenAI-compatible) extracts the requested day / time / part of day.
 3. The Worker reads Google Calendar free/busy for the next 14 days and counts bookings per
-   slot (3 concurrent spaces by default, 60-minute slots, Mon-Sat 9:00-19:00 America/Bogota).
+   slot (1 space per slot by default, 60-minute slots, Mon-Sat 9:00-19:00 America/Bogota).
 4. If the exact requested time is free, the customer gets a confirmation CTA
    (`Sí, confirmar` / `Ver otras horas`). Otherwise the assistant offers the 3 nearest
    available spaces as reply buttons.
@@ -124,7 +124,7 @@ subscribe to `messages`. `GET /health` returns `{"ok":true}`.
 ```bash
 npm run check:env               # valida .dev.vars (forma + llamadas reales a las 3 APIs)
 npm run check:env -- --offline  # solo forma, sin red
-npm test        # 78 tests: slots, timezones, webhook, Google, LLM, flow, HTTP routes, env checker
+npm test        # 86 tests: slots, timezones, webhook, Google, LLM, flow, HTTP routes, env checker
 npm run typecheck
 npx wrangler deploy --dry-run   # bundles the Worker without deploying
 ```
@@ -139,7 +139,8 @@ LLM responda, y que la service account pueda leer el calendario (token + freeBus
 - **Time out of hours / past**: an exact time outside the opening windows is treated as
   unavailable; a date in the past is ignored and the next available spaces are offered.
 - **Concurrent spaces**: a slot stays available while fewer than `SPA_SPACES` calendar
-  events overlap it. Bookings are re-checked right before the event is created, but Google
+  events overlap it (default `1`: one appointment per slot). Bookings are re-checked right
+  before the event is created, but Google
   Calendar has no transaction, so two customers confirming the same last space within the
   same second could both succeed.
 - **Language**: customer replies are in Spanish; slot labels are deterministic (no locale
