@@ -15,7 +15,7 @@ export interface ChatRequestOptions {
   model?: string;
 }
 
-export const DEFAULT_NAN_BASE_URL = "https://api.nan.sh/v1";
+export const DEFAULT_NAN_BASE_URL = "https://api.nan.builders/v1";
 export const DEFAULT_NAN_MODEL = "deepseek-v4-flash";
 
 export function nanBaseUrl(env: Partial<Env>): string {

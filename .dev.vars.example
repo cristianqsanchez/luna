@@ -15,7 +15,7 @@ WHATSAPP_APP_SECRET=""
 
 # ── LLM (nan subscription, OpenAI-compatible) ───────────────────────────────
 NAN_API_KEY=""
-# Defaults to https://api.nan.sh/v1 in wrangler.jsonc
+# Defaults to https://api.nan.builders/v1 in wrangler.jsonc
 # NAN_BASE_URL=""
 # NAN_MODEL="deepseek-v4-flash"
 

@@ -97,7 +97,7 @@ describe("live checks", () => {
             JSON.stringify({ display_phone_number: "+57 300 111 2233", verified_name: "Luna" }),
             { status: 200 },
           ),
-        "api.nan.sh": () =>
+        "api.nan.builders": () =>
           new Response(JSON.stringify({ choices: [{ message: { content: "pong" } }] }), { status: 200 }),
         "oauth2.googleapis.com": () =>
           new Response(JSON.stringify({ access_token: "tok" }), { status: 200 }),
@@ -117,7 +117,7 @@ describe("live checks", () => {
       goodEnv,
       fakeFetch({
         "graph.facebook.com": () => new Response("bad token", { status: 401 }),
-        "api.nan.sh": () => new Response("no credit", { status: 402 }),
+        "api.nan.builders": () => new Response("no credit", { status: 402 }),
         "oauth2.googleapis.com": () =>
           new Response(JSON.stringify({ access_token: "tok" }), { status: 200 }),
         "googleapis.com/calendar": () =>

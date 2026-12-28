@@ -56,7 +56,7 @@ cp .dev.vars.example .dev.vars
 ### LLM (nan)
 
 Set `NAN_API_KEY` to your nan subscription key. `NAN_BASE_URL` (default
-`https://api.nan.sh/v1`) must expose `POST /chat/completions` (OpenAI-compatible) and
+`https://api.nan.builders/v1`) must expose `POST /chat/completions` (OpenAI-compatible) and
 `NAN_MODEL` picks the model.
 
 ### WhatsApp (Meta Cloud API)

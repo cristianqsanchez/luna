@@ -73,7 +73,7 @@ describe("intent parsing", () => {
 
 describe("nan chat completions", () => {
   it("normalises the base URL", () => {
-    expect(nanBaseUrl({})).toBe("https://api.nan.sh/v1");
+    expect(nanBaseUrl({})).toBe("https://api.nan.builders/v1");
     expect(nanBaseUrl({ NAN_BASE_URL: "https://api.nan.test/v1/" })).toBe("https://api.nan.test/v1");
   });
 

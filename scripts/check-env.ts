@@ -192,7 +192,7 @@ export async function liveChecks(env: Env, fetchImpl: typeof fetch = fetch): Pro
 
   // nan: one tiny completion proves the key, the base URL and the model.
   try {
-    const base = (env.NAN_BASE_URL?.trim() || "https://api.nan.sh/v1").replace(/\/+$/, "");
+    const base = (env.NAN_BASE_URL?.trim() || "https://api.nan.builders/v1").replace(/\/+$/, "");
     const response = await fetchImpl(`${base}/chat/completions`, {
       method: "POST",
       headers: {
@@ -242,7 +242,11 @@ export async function liveChecks(env: Env, fetchImpl: typeof fetch = fetch): Pro
           detail: "la service account no ve ese calendario: compártelo con 'Make changes to events'",
         });
       } else if (entry.errors?.length) {
-        results.push({ name: "Google Calendar", ok: false, detail: JSON.stringify(entry.errors).slice(0, 200) });
+        const reasons = JSON.stringify(entry.errors);
+        const detail = reasons.includes("notFound")
+          ? `el calendario no es visible para ${env.GOOGLE_SERVICE_ACCOUNT_EMAIL}: compártelo en Google Calendar con permiso 'Make changes to events' y revisa que el id sea el correcto`
+          : `Google freeBusy devolvió errores: ${reasons.slice(0, 200)}`;
+        results.push({ name: "Google Calendar", ok: false, detail });
       } else {
         results.push({
           name: "Google Calendar",
