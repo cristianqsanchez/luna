@@ -107,10 +107,17 @@ subscribe to `messages`. `GET /health` returns `{"ok":true}`.
 ## 4. Checks
 
 ```bash
-npm test        # 69 tests: slots, timezones, webhook, Google, LLM, flow, HTTP routes
+npm run check:env               # valida .dev.vars (forma + llamadas reales a las 3 APIs)
+npm run check:env -- --offline  # solo forma, sin red
+npm test        # 78 tests: slots, timezones, webhook, Google, LLM, flow, HTTP routes, env checker
 npm run typecheck
 npx wrangler deploy --dry-run   # bundles the Worker without deploying
 ```
+
+`scripts/check-env.ts` nunca imprime secretos (solo prefijo corto y longitud) y revisa:
+forma de cada variable, que el token de WhatsApp pueda leer el número configurado, que el
+LLM responda, y que la service account pueda leer el calendario (token + freeBusy). El
+`WHATSAPP_APP_SECRET` solo se puede comprobar cuando Meta firma una entrega real.
 
 ## Behaviour details worth knowing
 
