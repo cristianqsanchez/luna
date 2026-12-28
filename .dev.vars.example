@@ -1,0 +1,33 @@
+# Copy to .dev.vars for local dev (git-ignored) and set the same names with
+# `npx wrangler secret put <NAME>` for production.
+
+# ── WhatsApp Cloud API (Meta) ───────────────────────────────────────────────
+# System user / test number permanent token with whatsapp_business_messaging
+WHATSAPP_TOKEN=""
+# Phone number id of the test number (NOT the phone number itself)
+WHATSAPP_PHONE_NUMBER_ID=""
+# Any string you choose; paste the same value in the Meta webhook dialog
+WHATSAPP_VERIFY_TOKEN=""
+# Meta app dashboard -> App settings -> Basic -> App secret (validates payloads)
+WHATSAPP_APP_SECRET=""
+# Optional, defaults to v22.0
+# WHATSAPP_API_VERSION="v22.0"
+
+# ── LLM (nan subscription, OpenAI-compatible) ───────────────────────────────
+NAN_API_KEY=""
+# Defaults to https://api.nan.sh/v1 in wrangler.jsonc
+# NAN_BASE_URL=""
+# NAN_MODEL="deepseek-v4-flash"
+
+# ── Google Calendar (service account shared into the spa calendar) ──────────
+# client_email of the service account JSON key
+GOOGLE_SERVICE_ACCOUNT_EMAIL=""
+# private_key of the same JSON file (keep the \n escapes, one line is fine)
+GOOGLE_PRIVATE_KEY=""
+# Calendar id from "Integrate calendar" (often ends in @group.calendar.google.com)
+GOOGLE_CALENDAR_ID=""
+
+# ── Spa availability (optional, defaults in wrangler.jsonc / src/config.ts) ─
+# SPA_TZ="America/Bogota"
+# SPA_SLOT_MINUTES="60"
+# SPA_SPACES="3"
