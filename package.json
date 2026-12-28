@@ -7,7 +7,8 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check:env": "node scripts/check-env.ts"
+    "check:env": "node scripts/check-env.ts",
+    "replay:webhook": "node scripts/replay-webhook.ts"
   },
   "dependencies": {
     "hono": "^4.6.14"

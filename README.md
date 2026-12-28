@@ -89,6 +89,21 @@ curl "http://localhost:8787/webhook?hub.mode=subscribe&hub.verify_token=<your ve
 # -> 123
 ```
 
+### Replay a message without Meta
+
+While Meta keeps the app in development mode it does not deliver real messages. This sends a
+Meta-shaped delivery signed with `WHATSAPP_APP_SECRET` from `.dev.vars`:
+
+```bash
+npm run replay:webhook -- --to 573001112233
+npm run replay:webhook -- --to 573001112233 --text "hola tienes cita mañana en la tarde"
+npm run replay:webhook -- --to 573001112233 --button "confirm:2027-01-06T15:00"
+npm run replay:webhook -- --to 573001112233 --url https://<worker>.workers.dev/webhook
+```
+
+The Worker answers exactly as with Meta, and its replies go out through the WhatsApp API to
+`--to` (that number must be on the test number's allowed recipient list).
+
 ## 3. Deploy
 
 ```bash
