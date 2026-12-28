@@ -141,6 +141,12 @@ export function formatSlotLabel(slot: Slot): string {
   return `${dow} ${day} ${month}, ${formatTime12(slot.startMin)}`;
 }
 
+/** Day-only label, e.g. `lun 5 ene`. */
+export function formatDayLabel(slot: Slot): string {
+  const { dow, day, month } = dateParts(slot);
+  return `${dow} ${day} ${month}`;
+}
+
 /** Button-sized label (WhatsApp caps titles at 20 characters), e.g. `lun 5 · 2:00 p.m.` */
 export function formatSlotButton(slot: Slot): string {
   const { dow, day } = dateParts(slot);
